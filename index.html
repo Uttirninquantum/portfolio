@@ -66,16 +66,17 @@
 
   /* ── NAV ── */
   nav {
-    position: fixed; top: 0; left: 0; right: 0; z-index: 1000;
+    position: fixed; top: 0; left: 0; right: 0; z-index: 1060;
     display: flex; align-items: center; justify-content: space-between;
     padding: 1.8rem 4rem;
     background: linear-gradient(to bottom, rgba(0,0,0,0.95), transparent);
     backdrop-filter: blur(2px);
+    transition: background 0.3s, border-color 0.3s;
   }
   .nav-logo {
     font-family: 'Bebas Neue', sans-serif; font-size: 1.8rem;
     color: var(--gold-bright); letter-spacing: 0.15em;
-    text-decoration: none;
+    text-decoration: none; position: relative; z-index: 1100;
   }
   .nav-links { display: flex; gap: 3rem; list-style: none; }
   .nav-links a {
@@ -91,6 +92,52 @@
   }
   .nav-links a:hover { color: var(--gold-bright); }
   .nav-links a:hover::after { width: 100%; }
+
+  /* ── HAMBURGER BUTTON ── */
+  .hamburger {
+    display: none; flex-direction: column; gap: 5px;
+    background: none; border: none; cursor: pointer;
+    padding: 6px; position: relative; z-index: 1100;
+  }
+  .hamburger span {
+    display: block; width: 26px; height: 2px;
+    background: var(--gold-bright); border-radius: 2px;
+    transition: transform 0.4s cubic-bezier(0.16,1,0.3,1), opacity 0.3s, width 0.3s;
+    transform-origin: center;
+  }
+  .hamburger.open span:nth-child(1) { transform: translateY(7px) rotate(45deg); }
+  .hamburger.open span:nth-child(2) { opacity: 0; width: 0; }
+  .hamburger.open span:nth-child(3) { transform: translateY(-7px) rotate(-45deg); }
+
+  /* ── MOBILE DRAWER ── */
+  .mobile-menu {
+    display: none; position: fixed; inset: 0;
+    background: rgba(0,0,0,0.97); z-index: 1050;
+    flex-direction: column; align-items: center; justify-content: center; gap: 3rem;
+    opacity: 0; pointer-events: none;
+    transition: opacity 0.4s cubic-bezier(0.16,1,0.3,1);
+    backdrop-filter: blur(12px);
+  }
+  .mobile-menu.open { opacity: 1; pointer-events: all; }
+  .mobile-menu::before {
+    content: ''; position: absolute; inset: 0;
+    background: radial-gradient(ellipse 70% 70% at 50% 50%, rgba(212,175,55,0.06), transparent);
+    pointer-events: none;
+  }
+  .mobile-menu a {
+    font-family: 'Bebas Neue', sans-serif; font-size: 3.5rem;
+    color: var(--white-dim); text-decoration: none; letter-spacing: 0.15em;
+    transition: color 0.3s, transform 0.3s;
+    transform: translateY(20px); opacity: 0;
+    transition: color 0.3s, transform 0.5s cubic-bezier(0.16,1,0.3,1), opacity 0.5s;
+  }
+  .mobile-menu.open a { transform: translateY(0); opacity: 1; }
+  .mobile-menu.open a:nth-child(1) { transition-delay: 0.05s; }
+  .mobile-menu.open a:nth-child(2) { transition-delay: 0.10s; }
+  .mobile-menu.open a:nth-child(3) { transition-delay: 0.15s; }
+  .mobile-menu.open a:nth-child(4) { transition-delay: 0.20s; }
+  .mobile-menu.open a:nth-child(5) { transition-delay: 0.25s; }
+  .mobile-menu a:hover { color: var(--gold-bright); }
 
   /* ── SECTION BASE ── */
   section {
@@ -116,12 +163,13 @@
   .hero-name {
     font-family: 'Bebas Neue', sans-serif;
     font-size: clamp(5rem, 16vw, 16rem);
-    line-height: 0.88; letter-spacing: -0.01em;
+    line-height: 0.95; letter-spacing: -0.01em;
     background: linear-gradient(160deg, #fff8dc 0%, var(--gold-bright) 35%, var(--gold) 60%, var(--gold-dark) 100%);
     -webkit-background-clip: text; -webkit-text-fill-color: transparent;
     background-clip: text;
     opacity: 0; animation: fadeUp 1s 0.5s forwards;
     filter: drop-shadow(0 0 60px rgba(212,175,55,0.3));
+    padding-bottom: 0.08em;
   }
 
   .hero-subtitle {
@@ -131,6 +179,24 @@
     opacity: 0; animation: fadeUp 1s 0.8s forwards;
     font-weight: 300;
   }
+
+  /* ── TYPEWRITER ── */
+  .typewriter-wrap {
+    font-size: clamp(1.1rem, 2.5vw, 1.6rem);
+    font-style: italic; color: var(--white-dim);
+    margin-top: 1.5rem; max-width: 600px;
+    opacity: 0; animation: fadeUp 1s 0.8s forwards;
+    font-weight: 300; min-height: 2.2rem;
+    display: flex; align-items: center; justify-content: center; gap: 0;
+  }
+  #typewriter-text { color: var(--white-dim); }
+  #typewriter-cursor {
+    display: inline-block; width: 2px; height: 1.2em;
+    background: var(--gold-bright); margin-left: 3px;
+    animation: blink 0.75s step-end infinite;
+    vertical-align: middle;
+  }
+  @keyframes blink { 0%,100%{opacity:1} 50%{opacity:0} }
 
   .hero-age-badge {
     display: inline-block; margin-top: 2.5rem;
@@ -288,6 +354,7 @@
     content: ''; position: absolute; inset: 0;
     background: radial-gradient(ellipse at var(--mx,50%) var(--my,50%), rgba(212,175,55,0.12), transparent 65%);
     opacity: 0; transition: opacity 0.4s;
+    pointer-events: none;
   }
   .project-card:hover::before { opacity: 1; }
   .project-card::after {
@@ -330,6 +397,8 @@
     text-transform: uppercase; letter-spacing: 0.2em;
     color: var(--gold-dim); text-decoration: none;
     transition: color 0.3s, gap 0.3s;
+    position: relative; z-index: 10;
+    cursor: pointer;
   }
   .project-link:hover { color: var(--gold-bright); gap: 1rem; }
   .project-link::after { content: '→'; }
@@ -586,14 +655,82 @@
     position: absolute; inset: 0; z-index: 1; pointer-events: none;
   }
 
-  @media (max-width: 900px) {
-    nav { padding: 1.5rem 2rem; }
-    .nav-links { gap: 1.5rem; }
-    #about { grid-template-columns: 1fr; padding: 6rem 2.5rem; gap: 3rem; }
-    #skills, #experience, #awards, #education, #contact { padding: 6rem 2.5rem; }
-    #projects { padding: 6rem 2rem; }
-    .awards-row { grid-template-columns: 1fr; }
-    footer { padding: 2rem 2.5rem; flex-direction: column; gap: 1rem; text-align: center; }
+  /* ── RESPONSIVE ── */
+  @media (max-width: 768px) {
+    /* Hide custom cursor on touch */
+    #cursor, #cursor-ring { display: none; }
+    body { cursor: auto; }
+
+    /* Nav */
+    nav { padding: 1.4rem 1.5rem; }
+    .nav-links { display: none; }
+    .hamburger { display: flex; }
+    .mobile-menu { display: flex; }
+
+    /* Hero */
+    #hero { padding: 0 1.5rem; }
+    .hero-name { font-size: clamp(4rem, 20vw, 7rem); }
+    .hero-scroll { bottom: 2rem; }
+
+    /* Marquee */
+    .marquee-track { gap: 2.5rem; }
+
+    /* About */
+    #about {
+      grid-template-columns: 1fr; padding: 6rem 1.5rem 4rem; gap: 3rem;
+    }
+    .about-right { grid-template-columns: 1fr 1fr; gap: 1rem; }
+    .stat-num { font-size: 2.8rem; }
+
+    /* Skills */
+    #skills { padding: 5rem 1.5rem; }
+    .skill-pill { font-size: 0.68rem; padding: 0.7rem 1.2rem; }
+
+    /* Projects */
+    #projects { padding: 5rem 1.5rem; }
+    .projects-grid { grid-template-columns: 1fr; gap: 1.5rem; }
+    .project-num { font-size: 3.5rem; }
+
+    /* Experience */
+    #experience { padding: 5rem 1.5rem; }
+    .exp-item { grid-template-columns: 1fr; gap: 0.5rem; padding: 2rem 0; }
+    .exp-year { padding-top: 0; font-size: 0.65rem; }
+    .exp-title { font-size: 1.6rem; }
+    .courses-wrap { grid-template-columns: 1fr; gap: 0.8rem; }
+
+    /* Awards */
+    #awards { padding: 5rem 1.5rem; }
+    .awards-row { grid-template-columns: 1fr; gap: 1.2rem; }
+    .award-card { padding: 2rem 1.5rem; }
+
+    /* Education */
+    #education { padding: 5rem 1.5rem; }
+    .edu-card { padding: 2.5rem 1.5rem; }
+    .edu-percent { font-size: 5rem; top: 1.5rem; right: 1rem; }
+
+    /* Contact */
+    #contact { padding: 5rem 1.5rem; }
+    .contact-big { font-size: clamp(2.5rem, 13vw, 4.5rem); }
+    .contact-links { flex-direction: column; align-items: center; gap: 1rem; }
+    .contact-btn { width: 100%; max-width: 320px; text-align: center; justify-content: center; display: flex; }
+
+    /* Footer */
+    footer { padding: 2rem 1.5rem; flex-direction: column; gap: 0.8rem; text-align: center; }
+
+    /* Section headings */
+    .section-title { font-size: clamp(2.5rem, 10vw, 4rem); }
+    .about-heading { font-size: clamp(2.8rem, 11vw, 4.5rem); }
+  }
+
+  @media (min-width: 769px) and (max-width: 1024px) {
+    nav { padding: 1.6rem 2.5rem; }
+    .nav-links { gap: 2rem; }
+    #about { padding: 7rem 3.5rem; gap: 4rem; }
+    #skills, #experience, #awards, #education, #contact { padding: 6rem 3.5rem; }
+    #projects { padding: 6rem 2.5rem; }
+    .projects-grid { grid-template-columns: repeat(2, 1fr); }
+    .awards-row { grid-template-columns: repeat(3, 1fr); }
+    footer { padding: 2.5rem 3.5rem; }
   }
 </style>
 </head>
@@ -613,14 +750,26 @@
     <li><a href="#awards">Awards</a></li>
     <li><a href="#contact">Contact</a></li>
   </ul>
+  <button class="hamburger" id="hamburger" aria-label="Toggle menu">
+    <span></span><span></span><span></span>
+  </button>
 </nav>
+
+<!-- MOBILE MENU DRAWER -->
+<div class="mobile-menu" id="mobileMenu">
+  <a href="#about" class="mobile-link">About</a>
+  <a href="#projects" class="mobile-link">Projects</a>
+  <a href="#experience" class="mobile-link">Experience</a>
+  <a href="#awards" class="mobile-link">Awards</a>
+  <a href="#contact" class="mobile-link">Contact</a>
+</div>
 
 <!-- HERO -->
 <section id="hero">
   <canvas id="hero-3d"></canvas>
-  <div class="hero-eyebrow">Portfolio — 2025</div>
+  <div class="hero-eyebrow">Portfolio — 2026</div>
   <h1 class="hero-name">Uttirn<br>Gyan</h1>
-  <p class="hero-subtitle">AI Researcher, Practitioner &amp; Builder</p>
+  <p class="typewriter-wrap"><span id="typewriter-text"></span><span id="typewriter-cursor"></span></p>
   <span class="hero-age-badge">16 years old · Bengaluru, India</span>
   <div class="hero-scroll">
     <div class="scroll-line"></div>
@@ -803,11 +952,11 @@
   </div>
 
   <div class="exp-item reveal">
-    <div class="exp-year">2024–</div>
+    <div class="exp-year">May 2026–</div>
     <div class="exp-content">
-      <div class="exp-title">Reviews Editor</div>
+      <div class="exp-title">Reviews Editor & Associate Researcher</div>
       <div class="exp-org">Synthica Indexed Journal — Computer Science Department</div>
-      <p class="exp-desc">Reviewing and editing academic papers for a peer-indexed computer science journal — evaluating research quality, methodology, and contribution to the field.</p>
+      <p class="exp-desc">Serving a dual role at Synthica's peer-indexed CS journal — as <strong style="color:var(--gold)">Reviews Editor</strong>, evaluating submitted papers for research quality, methodology, and field contribution; and as an <strong style="color:var(--gold)">Associate Researcher</strong>, actively contributing to ongoing research initiatives within the department.</p>
     </div>
   </div>
 
@@ -876,7 +1025,7 @@
     <div class="contact-links">
       <a href="mailto:uttirn2022@gmail.com" class="contact-btn primary">uttirn2022@gmail.com</a>
       <a href="https://www.linkedin.com/in/uttirn-gyan-03985a405" target="_blank" class="contact-btn">LinkedIn</a>
-      <a href="https://github.com/jibcamun" target="_blank" class="contact-btn">GitHub</a>
+      <a href="https://github.com/Uttirninquantum" target="_blank" class="contact-btn">GitHub</a>
     </div>
     <p style="font-family:'Space Mono',monospace; font-size:0.6rem; letter-spacing:0.25em; color:var(--white-dim); margin-top:3rem;">+91 8197352209 · Bengaluru-560083, Karnataka, India</p>
   </div>
@@ -884,7 +1033,7 @@
 
 <footer>
   <div class="footer-name">Uttirn Gyan</div>
-  <div class="footer-copy">© 2025 — All rights reserved</div>
+  <div class="footer-copy">© 2026 — All rights reserved</div>
 </footer>
 
 <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
@@ -951,7 +1100,35 @@ function bgAnimate() {
 }
 bgAnimate();
 
-/* ─── THREE.JS HERO 3D SCENE ─── */
+/* ─── TYPEWRITER ─── */
+(function() {
+  const el = document.getElementById('typewriter-text');
+  const phrases = [
+    'AI Researcher',
+    'ML Practitioner',
+    'Builder of Ideas',
+    'Quantum Explorer',
+    'Deep Learning Dev',
+  ];
+  let pi = 0, ci = 0, deleting = false;
+  function tick() {
+    const phrase = phrases[pi];
+    if (!deleting) {
+      el.textContent = phrase.slice(0, ci + 1);
+      ci++;
+      if (ci === phrase.length) { deleting = true; setTimeout(tick, 1800); return; }
+      setTimeout(tick, 80);
+    } else {
+      el.textContent = phrase.slice(0, ci - 1);
+      ci--;
+      if (ci === 0) { deleting = false; pi = (pi + 1) % phrases.length; setTimeout(tick, 300); return; }
+      setTimeout(tick, 40);
+    }
+  }
+  setTimeout(tick, 1400);
+})();
+
+/* ─── THREE.JS HERO 3D SCENE — INTERACTIVE ─── */
 (function() {
   const canvas = document.getElementById('hero-3d');
   const renderer = new THREE.WebGLRenderer({ canvas, alpha: true, antialias: true });
@@ -959,74 +1136,138 @@ bgAnimate();
   renderer.setSize(window.innerWidth, window.innerHeight);
 
   const scene = new THREE.Scene();
-  const camera = new THREE.PerspectiveCamera(60, window.innerWidth / window.innerHeight, 0.1, 200);
-  camera.position.z = 28;
-
-  // Gold material
-  const goldMat = new THREE.MeshStandardMaterial({
-    color: 0xD4AF37, metalness: 0.9, roughness: 0.2,
-    emissive: 0x4a3200, emissiveIntensity: 0.3
-  });
+  const camera = new THREE.PerspectiveCamera(60, window.innerWidth / window.innerHeight, 0.1, 300);
+  camera.position.z = 32;
 
   // Lights
-  scene.add(new THREE.AmbientLight(0xffffff, 0.4));
-  const pointLight = new THREE.PointLight(0xFFD700, 2, 100);
-  pointLight.position.set(10, 10, 10); scene.add(pointLight);
-  const pointLight2 = new THREE.PointLight(0xffa040, 1, 80);
-  pointLight2.position.set(-10, -5, 5); scene.add(pointLight2);
+  scene.add(new THREE.AmbientLight(0x111100, 1));
+  const sun = new THREE.PointLight(0xFFD700, 3, 120);
+  sun.position.set(15, 12, 10); scene.add(sun);
+  const fill = new THREE.PointLight(0xffa020, 1.2, 80);
+  fill.position.set(-12, -8, 5); scene.add(fill);
+  const rim = new THREE.PointLight(0xffffff, 0.5, 60);
+  rim.position.set(0, 20, -10); scene.add(rim);
 
-  // Floating geometric shapes
+  // ── INTERACTIVE PARTICLE FIELD ──
+  const PART = 500;
+  const partPositions = new Float32Array(PART * 3);
+  const partColors = new Float32Array(PART * 3);
+  const partVelocities = [];
+  for (let i = 0; i < PART; i++) {
+    const r = 12 + Math.random() * 20;
+    const theta = Math.random() * Math.PI * 2;
+    const phi = Math.acos(2 * Math.random() - 1);
+    partPositions[i*3]   = r * Math.sin(phi) * Math.cos(theta);
+    partPositions[i*3+1] = r * Math.sin(phi) * Math.sin(theta);
+    partPositions[i*3+2] = r * Math.cos(phi) - 8;
+    const gold = Math.random() > 0.35;
+    partColors[i*3]   = gold ? 0.83 : 0.9;
+    partColors[i*3+1] = gold ? 0.69 : 0.85;
+    partColors[i*3+2] = gold ? 0.22 : 0.7;
+    partVelocities.push({
+      vx: (Math.random()-0.5)*0.015,
+      vy: (Math.random()-0.5)*0.015,
+      vz: (Math.random()-0.5)*0.01,
+      ox: partPositions[i*3],
+      oy: partPositions[i*3+1],
+      oz: partPositions[i*3+2],
+      phase: Math.random()*Math.PI*2,
+      speed: 0.3+Math.random()*0.7
+    });
+  }
+  const partGeo = new THREE.BufferGeometry();
+  partGeo.setAttribute('position', new THREE.BufferAttribute(partPositions, 3));
+  partGeo.setAttribute('color', new THREE.BufferAttribute(partColors, 3));
+  const partMat = new THREE.PointsMaterial({ size: 0.18, vertexColors: true, transparent: true, opacity: 0.75, sizeAttenuation: true });
+  scene.add(new THREE.Points(partGeo, partMat));
+
+  // ── GOLD GEOMETRIC SHAPES ──
   const shapes = [];
-  const geos = [
-    new THREE.OctahedronGeometry(1.2, 0),
-    new THREE.TetrahedronGeometry(1.0, 0),
-    new THREE.IcosahedronGeometry(1.0, 0),
-    new THREE.TorusGeometry(0.8, 0.3, 8, 12),
+  const goldSolid = () => new THREE.MeshStandardMaterial({
+    color: 0xD4AF37, metalness: 0.92, roughness: 0.15,
+    emissive: 0x3a2000, emissiveIntensity: 0.4, transparent: true, opacity: 0.85
+  });
+  const goldWire = () => new THREE.MeshBasicMaterial({
+    color: 0xFFD700, wireframe: true, transparent: true, opacity: 0.18
+  });
+
+  const shapeDefs = [
+    { geo: new THREE.OctahedronGeometry(1.4, 0), solid: true },
+    { geo: new THREE.TetrahedronGeometry(1.2, 0), solid: false },
+    { geo: new THREE.IcosahedronGeometry(1.1, 0), solid: true },
+    { geo: new THREE.TorusGeometry(1.0, 0.35, 10, 18), solid: false },
+    { geo: new THREE.OctahedronGeometry(1.8, 0), solid: false },
+    { geo: new THREE.IcosahedronGeometry(0.8, 1), solid: true },
+    { geo: new THREE.TorusGeometry(0.7, 0.25, 8, 14), solid: false },
+    { geo: new THREE.TetrahedronGeometry(0.9, 0), solid: true },
   ];
 
-  for (let i = 0; i < 18; i++) {
-    const geo = geos[i % geos.length];
-    const wireframe = Math.random() > 0.5;
-    const mat = wireframe
-      ? new THREE.MeshBasicMaterial({ color: 0xD4AF37, wireframe: true, opacity: 0.25, transparent: true })
-      : goldMat.clone();
-    if (!wireframe) mat.opacity = 0.6 + Math.random() * 0.4; mat.transparent = true;
-    const mesh = new THREE.Mesh(geo, mat);
-    const angle = (i / 18) * Math.PI * 2;
-    const radius = 8 + Math.random() * 8;
+  for (let i = 0; i < 22; i++) {
+    const def = shapeDefs[i % shapeDefs.length];
+    const mat = def.solid ? goldSolid() : goldWire();
+    const mesh = new THREE.Mesh(def.geo, mat);
+    const angle = (i / 22) * Math.PI * 2 + Math.random() * 0.5;
+    const radius = 7 + Math.random() * 10;
     mesh.position.set(
-      Math.cos(angle) * radius + (Math.random()-0.5)*4,
-      (Math.random() - 0.5) * 14,
-      (Math.random() - 0.5) * 8 - 5
+      Math.cos(angle) * radius + (Math.random()-0.5)*3,
+      (Math.random()-0.5)*16,
+      (Math.random()-0.5)*10 - 4
     );
-    const s = 0.3 + Math.random() * 0.8;
+    const s = 0.25 + Math.random() * 0.9;
     mesh.scale.setScalar(s);
     mesh.userData = {
-      rotX: (Math.random()-0.5)*0.008,
-      rotY: (Math.random()-0.5)*0.012,
-      floatSpeed: 0.3 + Math.random() * 0.5,
-      floatAmp: 0.5 + Math.random() * 1.2,
+      rotX: (Math.random()-0.5)*0.009,
+      rotY: (Math.random()-0.5)*0.014,
+      floatSpeed: 0.25 + Math.random() * 0.6,
+      floatAmp: 0.4 + Math.random() * 1.5,
       originY: mesh.position.y,
+      ox: mesh.position.x,
+      phase: Math.random()*Math.PI*2,
+      pulseSpeed: 0.5+Math.random()*1.5,
     };
-    scene.add(mesh);
-    shapes.push(mesh);
+    scene.add(mesh); shapes.push(mesh);
   }
 
-  // Central torus knot
-  const knotGeo = new THREE.TorusKnotGeometry(3.5, 0.5, 120, 16, 2, 3);
+  // ── CENTRAL TORUS KNOT (REACTS TO MOUSE) ──
+  const knotGeo = new THREE.TorusKnotGeometry(4, 0.55, 160, 20, 2, 3);
   const knotMat = new THREE.MeshStandardMaterial({
-    color: 0xD4AF37, metalness: 0.95, roughness: 0.1,
-    emissive: 0x3d2a00, emissiveIntensity: 0.5,
-    transparent: true, opacity: 0.15,
-    wireframe: true
+    color: 0xD4AF37, metalness: 0.98, roughness: 0.05,
+    emissive: 0x5a3800, emissiveIntensity: 0.6,
+    transparent: true, opacity: 0.12, wireframe: true
   });
   const knot = new THREE.Mesh(knotGeo, knotMat);
-  knot.position.set(0, 0, -8); scene.add(knot);
+  knot.position.set(0, 0, -10); scene.add(knot);
 
-  let mouse = { x: 0, y: 0 };
+  // ── INNER SOLID KNOT ──
+  const innerKnotGeo = new THREE.TorusKnotGeometry(2.2, 0.28, 100, 16, 3, 5);
+  const innerKnotMat = new THREE.MeshStandardMaterial({
+    color: 0xD4AF37, metalness: 0.99, roughness: 0.05,
+    emissive: 0x7a5000, emissiveIntensity: 0.8,
+    transparent: true, opacity: 0.55
+  });
+  const innerKnot = new THREE.Mesh(innerKnotGeo, innerKnotMat);
+  innerKnot.position.set(0, 0, -5); scene.add(innerKnot);
+
+  // ── MOUSE INTERACTION (3D REPULSION) ──
+  let mouse3d = new THREE.Vector3(0, 0, 0);
+  let rawMouse = { x: 0, y: 0 };
   document.addEventListener('mousemove', e => {
-    mouse.x = (e.clientX / window.innerWidth - 0.5) * 2;
-    mouse.y = -(e.clientY / window.innerHeight - 0.5) * 2;
+    rawMouse.x = (e.clientX / window.innerWidth - 0.5) * 2;
+    rawMouse.y = -(e.clientY / window.innerHeight - 0.5) * 2;
+    mouse3d.set(rawMouse.x * 18, rawMouse.y * 12, 0);
+  });
+
+  // Click: burst effect
+  document.getElementById('hero').addEventListener('click', e => {
+    const x = (e.clientX / window.innerWidth - 0.5) * 36;
+    const y = -(e.clientY / window.innerHeight - 0.5) * 24;
+    shapes.forEach(m => {
+      const dx = m.position.x - x, dy = m.position.y - y;
+      const dist = Math.sqrt(dx*dx + dy*dy) + 0.1;
+      const force = Math.max(0, 8 - dist) * 0.6;
+      m.userData._burstX = (dx/dist) * force;
+      m.userData._burstY = (dy/dist) * force;
+    });
   });
 
   window.addEventListener('resize', () => {
@@ -1035,23 +1276,68 @@ bgAnimate();
     renderer.setSize(window.innerWidth, window.innerHeight);
   });
 
+  let camX = 0, camY = 0;
   let t = 0;
   function animate3d() {
     requestAnimationFrame(animate3d);
     t += 0.008;
-    knot.rotation.x = t * 0.15;
-    knot.rotation.y = t * 0.2;
-    pointLight.position.x = Math.sin(t) * 15;
-    pointLight.position.y = Math.cos(t * 0.7) * 10;
 
+    // Orbit lights
+    sun.position.x = Math.sin(t * 0.6) * 18;
+    sun.position.y = Math.cos(t * 0.4) * 12;
+    fill.position.x = Math.sin(t * 0.3 + 2) * 14;
+    fill.position.z = Math.cos(t * 0.5) * 10;
+
+    // Torus knots
+    knot.rotation.x = t * 0.12;
+    knot.rotation.y = t * 0.18;
+    innerKnot.rotation.x = -t * 0.2;
+    innerKnot.rotation.y = t * 0.25;
+    innerKnot.rotation.z = Math.sin(t * 0.3) * 0.3;
+
+    // Pulse knot emissive
+    innerKnotMat.emissiveIntensity = 0.5 + Math.sin(t * 1.5) * 0.35;
+
+    // Shapes: float + mouse repulsion + burst
     shapes.forEach(m => {
       m.rotation.x += m.userData.rotX;
       m.rotation.y += m.userData.rotY;
-      m.position.y = m.userData.originY + Math.sin(t * m.userData.floatSpeed) * m.userData.floatAmp;
+      const targetY = m.userData.originY + Math.sin(t * m.userData.floatSpeed + m.userData.phase) * m.userData.floatAmp;
+
+      // Mouse repulsion
+      const dx = m.position.x - mouse3d.x * 0.5;
+      const dy = m.position.y - mouse3d.y * 0.5;
+      const dist = Math.sqrt(dx*dx + dy*dy) + 0.01;
+      const repel = Math.max(0, 6 - dist) * 0.08;
+
+      // Burst decay
+      if (m.userData._burstX) {
+        m.position.x += m.userData._burstX;
+        m.position.y += m.userData._burstY;
+        m.userData._burstX *= 0.85;
+        m.userData._burstY *= 0.85;
+        if (Math.abs(m.userData._burstX) < 0.01) m.userData._burstX = 0;
+      }
+
+      m.position.x += (m.userData.ox + dx/dist*repel - m.position.x) * 0.04;
+      m.position.y += (targetY + dy/dist*repel - m.position.y) * 0.05;
     });
 
-    camera.position.x += (mouse.x * 2 - camera.position.x) * 0.04;
-    camera.position.y += (mouse.y * 1.5 - camera.position.y) * 0.04;
+    // Animate particles
+    for (let i = 0; i < PART; i++) {
+      const v = partVelocities[i];
+      const wave = Math.sin(t * v.speed + v.phase);
+      partPositions[i*3]   = v.ox + wave * 1.2 + (mouse3d.x * 0.03);
+      partPositions[i*3+1] = v.oy + Math.cos(t * v.speed * 0.7 + v.phase) * 0.8 + (mouse3d.y * 0.02);
+      partPositions[i*3+2] = v.oz + Math.sin(t * v.speed * 0.5 + v.phase) * 0.5;
+    }
+    partGeo.attributes.position.needsUpdate = true;
+
+    // Camera tracks mouse smoothly
+    camX += (rawMouse.x * 3 - camX) * 0.04;
+    camY += (rawMouse.y * 2 - camY) * 0.04;
+    camera.position.x = camX;
+    camera.position.y = camY;
     camera.lookAt(0, 0, 0);
 
     renderer.render(scene, camera);
@@ -1177,6 +1463,33 @@ document.querySelectorAll('.stat-card, .award-card').forEach(card => {
     card.style.transform = '';
   });
 });
+
+/* ─── HAMBURGER MENU ─── */
+const hamburger = document.getElementById('hamburger');
+const mobileMenu = document.getElementById('mobileMenu');
+const mobileLinks = document.querySelectorAll('.mobile-link');
+
+function toggleMenu(open) {
+  hamburger.classList.toggle('open', open);
+  mobileMenu.classList.toggle('open', open);
+  document.body.style.overflow = open ? 'hidden' : '';
+}
+
+hamburger.addEventListener('click', () => {
+  const isOpen = mobileMenu.classList.contains('open');
+  toggleMenu(!isOpen);
+});
+
+mobileLinks.forEach(link => {
+  link.addEventListener('click', () => toggleMenu(false));
+});
+
+// Close on swipe up
+let touchStartY = 0;
+mobileMenu.addEventListener('touchstart', e => { touchStartY = e.touches[0].clientY; }, { passive: true });
+mobileMenu.addEventListener('touchend', e => {
+  if (e.changedTouches[0].clientY - touchStartY > 60) toggleMenu(false);
+}, { passive: true });
 </script>
 </body>
 </html>
